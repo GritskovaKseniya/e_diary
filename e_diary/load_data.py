@@ -13,7 +13,7 @@ user.save()
 user = User.objects.create_user(username='mikael', password='mikaelpassword')
 user.save()
 
-with open('data.json', 'r') as file:
+with open('data.json', 'r', encoding='utf-8') as file:
     data = json.load(file)
 
 for cls in data['classes']:
