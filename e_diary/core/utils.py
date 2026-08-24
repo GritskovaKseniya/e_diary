@@ -109,7 +109,7 @@ def get_quarter(this_day):
             if quarter_date.date_begin <= this_day <= quarter_date.date_end:
                 return quarter_date
             # checking exists date in this quarter and start of the next quarter
-            elif quarter_date.quarter_number != 1 and quarter_date.quarter_number != 4 and quarter_date.date_begin <= this_day <= quarter_dates[idx + 1].date_begin:
+            elif quarter_date.quarter_number != 4 and quarter_date.date_begin <= this_day <= quarter_dates[idx + 1].date_begin:
                 return quarter_date
             # checking exists date in summer vacation (out of 4 quarter)
             elif quarter_date.quarter_number == 4 and quarter_date.date_end <= this_day:
