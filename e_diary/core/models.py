@@ -4,7 +4,8 @@ from django.contrib.auth.models import User
 
 
 class Classes(models.Model):
-    number = models.CharField(max_length=7)
+    number = models.CharField(max_length=7, unique=True)
+    is_active = models.BooleanField('Учится сейчас', default=True)
 
     def __str__(self):
         return self.number
@@ -15,7 +16,7 @@ class Classes(models.Model):
 
 
 class Students(models.Model):
-    user = models.ForeignKey(User, on_delete=models.PROTECT)
+    user = models.OneToOneField(User, on_delete=models.PROTECT)
     name = models.CharField('ФИО', max_length=200)
     user_class = models.ForeignKey(Classes, on_delete=models.PROTECT)
     year_of_study = models.CharField(max_length=9)
@@ -30,13 +31,20 @@ class Students(models.Model):
 
 
 class Parents(models.Model):
-    user = models.ForeignKey(User, on_delete=models.PROTECT)
+    user = models.OneToOneField(User, on_delete=models.PROTECT)
     name = models.CharField('ФИО', max_length=200)
     children = models.ManyToManyField(Students)
 
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = 'Родитель'
+        verbose_name_plural = 'Родители'
+
 
 class Teachers(models.Model):
-    user = models.ForeignKey(User, on_delete=models.PROTECT)
+    user = models.OneToOneField(User, on_delete=models.PROTECT)
     name = models.CharField('ФИО', max_length=200)
     is_active = models.BooleanField('Учит сейчас', default=True)
 
@@ -110,34 +118,23 @@ class OneLesson(models.Model):
         verbose_name = 'Расписание урока'
         verbose_name_plural = 'Расписание уроков'
         constraints = [
-            models.UniqueConstraint(fields=['date', 'lesson_time', 'a_class'], name='unique_lesson')
+            models.UniqueConstraint(fields=['date', 'lesson_time', 'a_class'], name='unique_lesson'),
+            models.UniqueConstraint(fields=['date', 'lesson_time', 'teacher'], name='unique_teacher_schedule'),
         ]
 
 
 def norm_view_for(grade_type):
-    if grade_type == 1:
-        return 'Работа на уроке'
-    elif grade_type == 2:
-        return 'Самостоятельная работа'
-    elif grade_type == 3:
-        return 'Контрольная работа'
-    elif grade_type == 4:
-        return 'Домашняя работа'
-    else:
+    try:
+        return GradeType(grade_type).label
+    except ValueError:
         return ' Ошибка '
 
 
 def from_str_to_choise(str_type):
-    if str_type == 'Работа на уроке':
-        return 1
-    elif str_type == 'Самостоятельная работа':
-        return 2
-    elif str_type == 'Контрольная работа':
-        return 3
-    elif str_type == 'Домашняя работа':
-        return 4
-    else:
-        return ' Ошибка '
+    for value, label in GradeType.choices:
+        if label == str_type:
+            return value
+    return ' Ошибка '
 
 
 class Grade(models.Model):
@@ -156,6 +153,9 @@ class Grade(models.Model):
     class Meta:
         verbose_name = 'Оценка'
         verbose_name_plural = 'Оценки'
+        constraints = [
+            models.UniqueConstraint(fields=['lesson', 'student', 'grade_type'], name='unique_grade_per_type')
+        ]
 
 
 class DateSlot(models.Model):
