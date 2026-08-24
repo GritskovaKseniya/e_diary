@@ -1,13 +1,11 @@
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
 import json
 from teacher.utils import *
 from django.contrib.auth.models import User
 from core.models import OneLesson
 
 
-@csrf_exempt
 def homework_update(request):
     request_json = json.loads(request.body)  # переводит параметры POST запроса в json
     lesson = OneLesson.objects.filter(id=int(request_json.get('lessonId')))[0]
@@ -17,7 +15,6 @@ def homework_update(request):
     return response
 
 
-@csrf_exempt
 def comment_update(request):
     request_json = json.loads(request.body)  # переводит параметры POST запроса в json
     lesson = OneLesson.objects.filter(id=int(request_json.get('lessonId')))[0]
@@ -69,7 +66,6 @@ def lessons_and_classes_list_get(request):
     return response
 
 
-@csrf_exempt
 def grade_list(request):
     request_json = json.loads(request.body)  # переводит параметры POST запроса в json
     user = User.objects.filter(id=int(request.user.id))[0]
@@ -157,7 +153,6 @@ def grades_value(request):
     return response
 
 
-@csrf_exempt
 def grades_update(request):
     teacher = Teachers.objects.filter(user=User.objects.filter(id=int(request.user.id))[0])[0]
     request_json = json.loads(request.body)  # переводит параметры POST запроса в json
