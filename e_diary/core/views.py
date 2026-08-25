@@ -1,20 +1,11 @@
 import datetime
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 
+from core.decorators import group_required
 from core.utils import *
-
-
-def group_required(*group_names):
-    """Requires user membership in at least one of the groups passed in."""
-
-    def in_groups(u):
-        if bool(u.groups.filter(name__in=group_names)) | u.is_superuser:
-            return True
-
-    return user_passes_test(in_groups)
 
 
 @login_required
